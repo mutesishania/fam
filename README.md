@@ -1,6 +1,6 @@
-# Family Lineage & Union
+# Fam Lineage & Union
 
-A private, calm, living record of one extended family and the families joined to it. Built from `Family_Lineage_Master_Plan_v2.docx` without Docker, without external cloud dependencies, and without invented sample relatives.
+A private, calm, living record of one extended fam and the families joined to it. Built without Docker, without external trackers, and without invented sample relatives.
 
 ## Running locally (No Docker)
 
@@ -8,16 +8,14 @@ A private, calm, living record of one extended family and the families joined to
    ```bash
    npm run db:start
    ```
-2. Run database migrations and generate the Prisma client (first time only):
+2. Apply migrations and generate the Prisma client:
    ```bash
    npm run db:generate
    npm run db:deploy
    ```
-3. Create the first family steward (admin) account:
+3. Create the admin account:
    ```bash
-   read -s ADMIN_PASSWORD && export ADMIN_PASSWORD
-   npm run create-admin -- you@example.com "Your Name"
-   unset ADMIN_PASSWORD
+   ADMIN_PASSWORD="YourPassword" npm run create-admin -- shaniamutesi01@gmail.com "Shania Mutesi"
    ```
 4. Start the app:
    ```bash
@@ -25,22 +23,18 @@ A private, calm, living record of one extended family and the families joined to
    ```
    Open `http://localhost:3000`.
 
-To stop the local PostgreSQL cluster:
-```bash
-npm run db:stop
-```
+## Deploying to Vercel from GitHub
 
-To back up both the PostgreSQL database and private photo/audio storage:
-```bash
-bash scripts/backup.sh
-```
-
-## Key Features
-
-- **Private by default**: Public sign-up is disabled. Stewards issue single-use, hashed invite links (expires in 3 days, revocable, bound to email or phone). Two-step sign-in (TOTP) with recovery codes is built into `/account`.
-- **Flexible Rwandan naming & kinship**: No required surname. Store any number of Kinyarwanda, given, baptismal, maiden, and nickname entries — all searchable. Relationship finder (`/related`) computes paths through ancestors and unions with editable Kinyarwanda terms (`mine`, `yours`, `theirs`).
-- **Flexible dates & integrity**: Partial dates with qualifiers (`about`, `exact`, `before`, `after`, `unknown`). Database constraints prevent self-links, duplicate unions, and append-only audit tampering. Recursive CTE prevents ancestor cycles. Generations are calculated dynamically on read.
-- **Photos & Voice**: Bulk photo upload (`/upload`, 4 concurrent uploads, duplicate checksum skipping, automatic EXIF/GPS stripping, 160 / 480 / 1200 px WebP variants stored locally), searchable gallery (`/photos`) with "Who is this?" tagging and selected ZIP download, plus voice recordings with recorded consent.
-- **Stewardship (`/admin`)**: Side-by-side change review queue (published vs. proposed with conflict detection), single-click photo batch approval, duplicate detection with reversible merge, single-use invites & role management, append-only audit log, GEDCOM 7.0 export & 5.5.1/7.0 import, CSV export, and printable family book.
-- **Accessibility & Languages**: Warm paper palette (`#FAF8F5` / `#F2EFE9` / `#2C4C3B` / `#8C6239`), Lora + Inter typography, English / Kinyarwanda / French interface, Bigger Text toggle for elders, mobile-first focus tree, and accessible list view.
-# fam
+1. Push this repository to GitHub (`.gitignore` already excludes `.env`, `.pgdata/`, `data/`, `node_modules/`, and `.next/`).
+2. Provision a managed PostgreSQL database (such as Neon or Supabase) and copy its `DATABASE_URL` (with `?sslmode=require`).
+3. Import the GitHub repository in **Vercel** and set these **Environment Variables**:
+   - `DATABASE_URL` — your PostgreSQL connection string
+   - `BETTER_AUTH_SECRET` — random 32+ byte secret (`openssl rand -base64 32`)
+   - `BETTER_AUTH_URL` — your production URL (e.g. `https://your-app.vercel.app`)
+   - `FAMILY_STEWARD_CONTACT` — `+250 790 741 424 · shaniamutesi01@gmail.com`
+4. Run database migrations and create your production admin account once against the production database:
+   ```bash
+   npx prisma migrate deploy
+   ADMIN_PASSWORD="YourPassword" npx tsx scripts/create-admin.ts shaniamutesi01@gmail.com "Shania Mutesi"
+   ```
+5. Verify deployment health at `GET /api/health` (`{"ok":true,"database":"connected"}`).
