@@ -18,6 +18,9 @@ export async function GET() {
         },
       }),
       db.user.findMany({
+        where: {
+          OR: [{ banReason: null }, { banReason: { not: "Account deleted by admin" } }],
+        },
         orderBy: { createdAt: "asc" },
         select: {
           id: true,

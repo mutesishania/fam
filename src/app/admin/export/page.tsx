@@ -107,7 +107,7 @@ export default function AdminExportPage() {
 
   return (
     <AdminShell>
-      <div className="space-y-10">
+      <div className="min-w-0 w-full space-y-10">
         <div>
           <h1 className="font-serif text-[30px] font-semibold leading-9 text-ink">
             Export and backup

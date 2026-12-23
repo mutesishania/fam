@@ -12,10 +12,9 @@ import {
   HelpCircle,
   Share2,
   Mail,
-  Phone,
 } from "lucide-react";
 
-function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
+export function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
       <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.031-1.313-5-4.375-5.156-4.578-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406.016.578.016.188 0 .438-.078.688.516.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.313.328-.141.641.172.313.781 1.297 1.688 2.094 1.156 1.031 2.141 1.344 2.453 1.5.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.25.688-.156.281.094 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z" />
@@ -52,12 +51,30 @@ export function BrandMark() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { user, familyTitle, stewardContact, t } = useApp();
+  const { user, familyTitle, t } = useApp();
   const [helpOpen, setHelpOpen] = useState(false);
+
+  const floatingWhatsApp = (
+    <a
+      href="https://wa.me/250790741424"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat on WhatsApp"
+      title="WhatsApp"
+      className="no-print fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
+    >
+      <WhatsAppIcon className="h-7 w-7" />
+    </a>
+  );
 
   const isAuthPage = pathname === "/sign-in" || pathname === "/accept-invite";
   if (isAuthPage) {
-    return <main className="min-h-screen bg-canvas">{children}</main>;
+    return (
+      <main className="min-h-screen bg-canvas">
+        {children}
+        {floatingWhatsApp}
+      </main>
+    );
   }
 
   const navItems = [
@@ -191,10 +208,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main
         key={pathname}
-        className="animate-page-enter mx-auto max-w-[1200px] px-5 pb-24 pt-8 sm:px-8 sm:pt-10 md:pb-16 lg:px-14"
+        className="animate-page-enter mx-auto w-full max-w-[1200px] overflow-x-hidden px-5 pb-24 pt-8 sm:px-8 sm:pt-10 md:pb-16 lg:px-14"
       >
         {children}
       </main>
+
+      {floatingWhatsApp}
 
       {/* Mobile Bottom Navigation */}
       <nav
@@ -242,37 +261,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <p className="font-serif text-[16px] font-semibold text-forest">3.</p>
             <p className="mt-1">{t.quickGuide.step3}</p>
           </div>
-          <div className="rounded-[6px] border border-white-chocolate-border bg-white-chocolate p-4 space-y-2.5">
-            <p className="text-[14px] font-semibold text-ink">Need direct help from an admin?</p>
-            <div className="flex flex-wrap gap-2.5">
+          <div className="rounded-[6px] border border-white-chocolate-border bg-white-chocolate p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[14px] font-semibold text-ink">Need help from a fam steward?</p>
+            <div className="flex items-center gap-2.5">
               <a
                 href="https://wa.me/250790741424"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-[6px] bg-forest px-4 py-2 text-[14px] font-semibold text-[#FAF8F5] transition-colors hover:bg-forest-dark"
+                aria-label="WhatsApp"
+                title="WhatsApp"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-border-soft bg-canvas text-[#25D366] transition-all duration-150 hover:border-forest/50 hover:bg-linen-deep"
               >
-                <WhatsAppIcon className="h-4 w-4" />
-                <span>WhatsApp +250 790 741 424</span>
-              </a>
-              <a
-                href="tel:+250790741424"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-[6px] border border-border-soft bg-canvas px-3.5 py-2 text-[14px] font-semibold text-ink transition-colors hover:bg-linen-deep"
-              >
-                <Phone className="h-4 w-4 text-forest" />
-                <span>Call +250 790 741 424</span>
+                <WhatsAppIcon className="h-5 w-5" />
               </a>
               <a
                 href="mailto:shaniamutesi01@gmail.com"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-[6px] border border-border-soft bg-canvas px-3.5 py-2 text-[14px] font-semibold text-ink transition-colors hover:bg-linen-deep"
+                aria-label="Email"
+                title="Email"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-border-soft bg-canvas text-forest transition-all duration-150 hover:border-forest/50 hover:bg-linen-deep"
               >
-                <Mail className="h-4 w-4 text-forest" />
-                <span>shaniamutesi01@gmail.com</span>
+                <Mail className="h-5 w-5" />
               </a>
             </div>
-            {stewardContact &&
-              stewardContact !== "+250 790 741 424 · shaniamutesi01@gmail.com" && (
-                <p className="text-[13px] text-muted">Additional contact: {stewardContact}</p>
-              )}
           </div>
           <div className="flex flex-wrap justify-between gap-3 pt-2">
             <Link

@@ -2,7 +2,9 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
+import { useApp } from "@/components/AppProvider";
 import { Button } from "@/components/ui/Button";
+import { Dialog } from "@/components/ui/Dialog";
 import { Field, inputClass, selectClass } from "@/components/ui/Field";
 
 interface InviteRow {
@@ -27,9 +29,11 @@ interface UserRow {
 }
 
 export default function AdminInvitesPage() {
+  const { user: currentUser } = useApp();
   const [invites, setInvites] = useState<InviteRow[]>([]);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [members, setMembers] = useState<Array<{ id: string; fullName: string }>>([]);
+  const [confirmDeleteUser, setConfirmDeleteUser] = useState<UserRow | null>(null);
 
   const [contact, setContact] = useState("");
   const [role, setRole] = useState<"VIEWER" | "EDITOR" | "ADMIN">("VIEWER");
@@ -112,6 +116,22 @@ export default function AdminInvitesPage() {
       setMsg("Account updated.");
       load();
     }
+  };
+
+  const handleDeleteUser = async (target: UserRow) => {
+    setErr("");
+    setMsg("");
+    const res = await fetch(`/api/admin/users/${target.id}`, {
+      method: "DELETE",
+    });
+    const data = await res.json();
+    setConfirmDeleteUser(null);
+    if (!res.ok) {
+      setErr(data.error || "Could not delete account.");
+      return;
+    }
+    setMsg(`${target.name}'s account was deleted and can no longer log in.`);
+    load();
   };
 
   const handleSaveSettings = async () => {
@@ -273,12 +293,22 @@ export default function AdminInvitesPage() {
                       Delegate Admin
                     </Button>
                   )}
-                  <Button
-                    variant="quiet"
-                    onClick={() => handleUserUpdate(u.id, { banned: !u.banned })}
-                  >
-                    {u.banned ? "Restore" : "Suspend"}
-                  </Button>
+                  {u.id !== currentUser?.id && (
+                    <>
+                      <Button
+                        variant="quiet"
+                        onClick={() => handleUserUpdate(u.id, { banned: !u.banned })}
+                      >
+                        {u.banned ? "Restore" : "Suspend"}
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        onClick={() => setConfirmDeleteUser(u)}
+                      >
+                        Delete
+                      </Button>
+                    </>
+                  )}
                 </div>
               </div>
             ))}
@@ -322,6 +352,29 @@ export default function AdminInvitesPage() {
           <Button variant="quiet" onClick={handleSaveSettings}>Save rules</Button>
         </section>
       </div>
+
+      <Dialog
+        open={Boolean(confirmDeleteUser)}
+        onClose={() => setConfirmDeleteUser(null)}
+        title={confirmDeleteUser ? `Delete ${confirmDeleteUser.name}'s account?` : "Delete account"}
+      >
+        {confirmDeleteUser && (
+          <div className="space-y-5">
+            <p className="text-[16px] leading-relaxed text-muted">
+              This will immediately sign out <strong>{confirmDeleteUser.name}</strong> ({confirmDeleteUser.email}),
+              erase their password, and prevent them from logging in again.
+            </p>
+            <div className="flex justify-end gap-3">
+              <Button variant="quiet" onClick={() => setConfirmDeleteUser(null)}>
+                Cancel
+              </Button>
+              <Button variant="destructive" onClick={() => void handleDeleteUser(confirmDeleteUser)}>
+                Delete account
+              </Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
     </AdminShell>
   );
 }

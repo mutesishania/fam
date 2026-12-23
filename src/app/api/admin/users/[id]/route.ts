@@ -43,6 +43,9 @@ export async function PATCH(
         },
         select: { id: true, name: true, email: true, role: true, banned: true, linkedMemberId: true },
       });
+      if (parsed.data.banned === true) {
+        await tx.session.deleteMany({ where: { userId: id } });
+      }
       await writeAudit(tx, actor.id, "UPDATE_USER", "User", id, { role: before.role, banned: before.banned }, after);
       return after;
     });
@@ -54,5 +57,70 @@ export async function PATCH(
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
     return NextResponse.json({ error: "Could not update account." }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  try {
+    const actor = await requireApiRole(["ADMIN"]);
+    const { id } = await context.params;
+
+    if (id === actor.id) {
+      return NextResponse.json(
+        { error: "You cannot delete your own admin account." },
+        { status: 400 }
+      );
+    }
+
+    const result = await db.$transaction(async (tx) => {
+      const before = await tx.user.findUnique({
+        where: { id },
+        select: { id: true, name: true, email: true, role: true },
+      });
+      if (!before) return null;
+
+      // Remove all sessions, passwords/accounts, and 2FA secrets so they can never log in again
+      await tx.session.deleteMany({ where: { userId: id } });
+      await tx.account.deleteMany({ where: { userId: id } });
+      await tx.twoFactor.deleteMany({ where: { userId: id } });
+
+      const [auditCount, inviteCount, reqCount] = await Promise.all([
+        tx.auditLog.count({ where: { actorId: id } }),
+        tx.inviteToken.count({ where: { createdById: id } }),
+        tx.changeRequest.count({
+          where: { OR: [{ submittedById: id }, { reviewedById: id }] },
+        }),
+      ]);
+
+      await writeAudit(tx, actor.id, "DELETE_USER", "User", id, before, { deleted: true });
+
+      if (auditCount === 0 && inviteCount === 0 && reqCount === 0) {
+        await tx.user.delete({ where: { id } });
+      } else {
+        await tx.user.update({
+          where: { id },
+          data: {
+            banned: true,
+            banReason: "Account deleted by admin",
+            role: "VIEWER",
+            linkedMemberId: null,
+            email: `deleted+${id}@removed.local`,
+          },
+        });
+      }
+
+      return before;
+    });
+
+    if (!result) return NextResponse.json({ error: "Account not found." }, { status: 404 });
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    if (err instanceof AuthError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    return NextResponse.json({ error: "Could not delete account." }, { status: 500 });
   }
 }

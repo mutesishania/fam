@@ -2,12 +2,12 @@
 
 import React, { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Mail } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass } from "@/components/ui/Field";
 import { useApp } from "@/components/AppProvider";
-import { BrandMark } from "@/components/AppShell";
+import { BrandMark, WhatsAppIcon } from "@/components/AppShell";
 
 function SignInForm() {
   const router = useRouter();
@@ -182,27 +182,30 @@ function SignInForm() {
           )}
         </div>
 
-        <div className="mt-6 space-y-2 text-center text-[14px] text-muted">
+        <div className="mt-6 space-y-3 text-center text-[14px] text-muted">
           <p>
             No public sign-up. Ask a fam steward for an invitation link if you need access.
           </p>
-          <p className="flex flex-wrap items-center justify-center gap-3 pt-1">
+          <div className="flex items-center justify-center gap-3 pt-1">
             <a
               href="https://wa.me/250790741424"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-forest hover:underline"
+              aria-label="Contact fam steward on WhatsApp"
+              title="WhatsApp"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-border-soft bg-linen text-[#25D366] transition-all duration-150 hover:border-forest/50 hover:bg-linen-deep"
             >
-              <span>WhatsApp +250 790 741 424</span>
+              <WhatsAppIcon className="h-5 w-5" />
             </a>
-            <span>·</span>
             <a
               href="mailto:shaniamutesi01@gmail.com"
-              className="font-semibold text-forest hover:underline"
+              aria-label="Contact fam steward by Email"
+              title="Email"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-border-soft bg-linen text-forest transition-all duration-150 hover:border-forest/50 hover:bg-linen-deep"
             >
-              shaniamutesi01@gmail.com
+              <Mail className="h-5 w-5" />
             </a>
-          </p>
+          </div>
         </div>
       </div>
     </div>
