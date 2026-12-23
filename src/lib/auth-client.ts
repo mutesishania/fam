@@ -1,0 +1,19 @@
+"use client";
+
+import { createAuthClient } from "better-auth/react";
+import { adminClient, twoFactorClient } from "better-auth/client/plugins";
+
+export const authClient = createAuthClient({
+  plugins: [
+    twoFactorClient({
+      onTwoFactorRedirect: () => {
+        if (typeof window !== "undefined") {
+          window.location.href = "/sign-in?step=2fa";
+        }
+      },
+    }),
+    adminClient(),
+  ],
+});
+
+export const { signIn, signOut, useSession } = authClient;

@@ -1,0 +1,454 @@
+// Family Lineage & Union — Prisma 7 schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum Sex {
+  FEMALE
+  MALE
+  UNKNOWN
+}
+
+enum DateQualifier {
+  EXACT
+  ABOUT
+  BEFORE
+  AFTER
+  UNKNOWN
+}
+
+enum NameType {
+  GIVEN
+  KINYARWANDA
+  BAPTISMAL
+  PREFERRED
+  MAIDEN
+  NICKNAME
+  OTHER
+}
+
+enum RelationshipType {
+  PARENT_CHILD
+  SPOUSE
+}
+
+enum ParentKind {
+  BIOLOGICAL
+  ADOPTIVE
+  STEP
+  FOSTER
+  GUARDIAN
+  UNKNOWN
+}
+
+enum UnionKind {
+  CIVIL
+  CUSTOMARY
+  RELIGIOUS
+  PARTNERSHIP
+  UNKNOWN
+}
+
+enum UnionEnd {
+  DEATH
+  DIVORCE
+  SEPARATION
+  UNKNOWN
+}
+
+enum Visibility {
+  FAMILY
+  EDITORS
+  STEWARDS
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+enum MediaKind {
+  PHOTO
+  AUDIO
+  DOCUMENT
+}
+
+enum Confidence {
+  CONFIRMED
+  LIKELY
+  DISPUTED
+  UNVERIFIED
+}
+
+// Authentication tables used by Better Auth
+model User {
+  id               String          @id @default(cuid())
+  name             String
+  email            String          @unique
+  emailVerified    Boolean         @default(false)
+  image            String?
+  role             String          @default("VIEWER")
+  banned           Boolean?        @default(false)
+  banReason        String?
+  banExpires       DateTime?
+  twoFactorEnabled Boolean?        @default(false)
+  preferredLocale  String          @default("en")
+  biggerText       Boolean         @default(false)
+  linkedMemberId   String?         @unique
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  linkedMember     FamilyMember?   @relation("UserMember", fields: [linkedMemberId], references: [id], onDelete: SetNull)
+  sessions         Session[]
+  accounts         Account[]
+  invitesCreated   InviteToken[]   @relation("InviteCreator")
+  submitted        ChangeRequest[] @relation("Submitter")
+  reviewed         ChangeRequest[] @relation("Reviewer")
+  auditEntries     AuditLog[]
+  twoFactors       TwoFactor[]
+
+  @@map("User")
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  userId         String
+  token          String   @unique
+  expiresAt      DateTime
+  ipAddress      String?
+  userAgent      String?
+  impersonatedBy String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("Session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("Account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("Verification")
+}
+
+model TwoFactor {
+  id                      String    @id @default(cuid())
+  userId                  String
+  secret                  String
+  backupCodes             String
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0)
+  lockedUntil             DateTime?
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([secret])
+  @@map("TwoFactor")
+}
+
+model InviteToken {
+  id          String        @id @default(cuid())
+  tokenHash   String        @unique
+  role        Role
+  email       String?
+  phone       String?
+  memberId    String?
+  createdById String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime      @default(now())
+  createdBy   User          @relation("InviteCreator", fields: [createdById], references: [id])
+  member      FamilyMember? @relation(fields: [memberId], references: [id], onDelete: SetNull)
+}
+
+// Lineage
+model Branch {
+  id             String              @id @default(cuid())
+  name           String
+  foundingYear   Int?
+  originLocation String?
+  history        String?
+  version        Int                 @default(1)
+  createdById    String
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  deletedAt      DateTime?
+  members        FamilyMember[]      @relation("BirthBranch")
+  affiliations   BranchAffiliation[]
+
+  @@index([deletedAt])
+}
+
+model FamilyMember {
+  id              String              @id @default(cuid())
+  fullName        String
+  sex             Sex                 @default(UNKNOWN)
+  branchId        String
+  birthYear       Int?
+  birthMonth      Int?
+  birthDay        Int?
+  birthQualifier  DateQualifier       @default(UNKNOWN)
+  deathYear       Int?
+  deathMonth      Int?
+  deathDay        Int?
+  deathQualifier  DateQualifier       @default(UNKNOWN)
+  isDeceased      Boolean             @default(false)
+  originPlace     String?
+  currentPlace    String?
+  bio             String?
+  bioVisibility   Visibility          @default(FAMILY)
+  placeVisibility Visibility          @default(FAMILY)
+  childConsentBy  String?
+  version         Int                 @default(1)
+  createdById     String
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  deletedAt       DateTime?
+  mergedIntoId    String?
+  branch          Branch              @relation("BirthBranch", fields: [branchId], references: [id])
+  mergedInto      FamilyMember?       @relation("Merge", fields: [mergedIntoId], references: [id])
+  mergedFrom      FamilyMember[]      @relation("Merge")
+  names           MemberName[]
+  affiliations    BranchAffiliation[]
+  outgoing        Relationship[]      @relation("FromMember")
+  incoming        Relationship[]      @relation("ToMember")
+  events          MemberEvent[]
+  media           Media[]
+  taggedIn        MediaPerson[]
+  citations       Citation[]
+  user            User?               @relation("UserMember")
+  invites         InviteToken[]
+
+  @@index([branchId])
+  @@index([fullName])
+  @@index([deletedAt])
+}
+
+model MemberName {
+  id       String       @id @default(cuid())
+  memberId String
+  type     NameType
+  value    String
+  member   FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([value])
+}
+
+model BranchAffiliation {
+  memberId String
+  branchId String
+  reason   String?
+  member   FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  branch   Branch       @relation(fields: [branchId], references: [id], onDelete: Cascade)
+
+  @@id([memberId, branchId])
+}
+
+// PARENT_CHILD: from = parent, to = child
+// SPOUSE: store the smaller id in fromMemberId
+model Relationship {
+  id           String       @id @default(cuid())
+  type         RelationshipType
+  fromMemberId String
+  toMemberId   String
+  parentKind   ParentKind?
+  unionKind    UnionKind?
+  startYear    Int?
+  startMonth   Int?
+  startDay     Int?
+  endYear      Int?
+  endReason    UnionEnd?
+  notes        String?
+  createdById  String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  deletedAt    DateTime?
+  from         FamilyMember @relation("FromMember", fields: [fromMemberId], references: [id])
+  to           FamilyMember @relation("ToMember", fields: [toMemberId], references: [id])
+  citations    Citation[]
+
+  @@index([fromMemberId, type])
+  @@index([toMemberId, type])
+}
+
+model MemberEvent {
+  id          String       @id @default(cuid())
+  memberId    String
+  title       String
+  description String?
+  year        Int?
+  month       Int?
+  day         Int?
+  place       String?
+  createdById String
+  createdAt   DateTime     @default(now())
+  member      FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+}
+
+model Album {
+  id        String   @id @default(cuid())
+  title     String
+  year      Int?
+  place     String?
+  createdAt DateTime @default(now())
+  media     Media[]
+}
+
+model Media {
+  id           String        @id @default(cuid())
+  memberId     String?
+  albumId      String?
+  batchId      String?
+  checksum     String?
+  kind         MediaKind
+  storageKey   String        @unique
+  originalName String?
+  mimeType     String
+  sizeBytes    Int
+  width        Int?
+  height       Int?
+  durationSec  Int?
+  caption      String?
+  isPortrait   Boolean       @default(false)
+  approved     Boolean       @default(true)
+  consentNote  String?
+  visibility   Visibility    @default(FAMILY)
+  uploadedById String
+  createdAt    DateTime      @default(now())
+  deletedAt    DateTime?
+  member       FamilyMember? @relation(fields: [memberId], references: [id])
+  album        Album?        @relation(fields: [albumId], references: [id])
+  people       MediaPerson[]
+  sources      Source[]
+
+  @@index([memberId, kind])
+  @@index([checksum])
+  @@index([batchId])
+}
+
+model MediaPerson {
+  mediaId  String
+  memberId String
+  media    Media        @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  member   FamilyMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, memberId])
+  @@index([memberId])
+}
+
+model Source {
+  id         String     @id @default(cuid())
+  title      String
+  informant  String?
+  recordedAt DateTime?
+  notes      String?
+  mediaId    String?
+  createdAt  DateTime   @default(now())
+  media      Media?     @relation(fields: [mediaId], references: [id])
+  citations  Citation[]
+}
+
+model Citation {
+  id             String        @id @default(cuid())
+  sourceId       String
+  memberId       String?
+  relationshipId String?
+  field          String?
+  confidence     Confidence    @default(UNVERIFIED)
+  source         Source        @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  member         FamilyMember? @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  relationship   Relationship? @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+}
+
+model ChangeRequest {
+  id            String       @id @default(cuid())
+  entityType    String
+  entityId      String?
+  payload       Json
+  baseVersion   Int?
+  status        ReviewStatus @default(PENDING)
+  submittedById String
+  reviewedById  String?
+  reviewNote    String?
+  createdAt     DateTime     @default(now())
+  reviewedAt    DateTime?
+  submittedBy   User         @relation("Submitter", fields: [submittedById], references: [id])
+  reviewedBy    User?        @relation("Reviewer", fields: [reviewedById], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  changes    Json
+  createdAt  DateTime @default(now())
+  actor      User     @relation(fields: [actorId], references: [id])
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model KinshipTerm {
+  key     String @id
+  mine    String
+  yours   String
+  theirs  String
+  english String
+  french  String
+}
+
+model FamilySetting {
+  id                 Int     @id @default(1)
+  requireApproval    Boolean @default(true)
+  inviteLifetimeDays Int     @default(3)
+  familyTitle        String  @default("Family Lineage & Union")
+  stewardContact     String?
+}
