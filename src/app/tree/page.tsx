@@ -415,6 +415,22 @@ function TreePageContent() {
         </div>
       </div>
 
+      {/* Quiet tree legend */}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-[6px] border border-border-soft/70 bg-white-chocolate/70 px-4 py-2 text-[13px] text-muted">
+        <span className="inline-flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-clay" />
+          <span>{t.tree.roots}</span>
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="h-3 w-3 rounded-[3px] border-2 border-forest bg-forest-soft" />
+          <span>{t.tree.directLineNote}</span>
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="h-0.5 w-4 bg-clay" />
+          <span>Partner union</span>
+        </span>
+      </div>
+
       {viewMode === "list" ? (
         <div className="space-y-8">
           {Array.from({ length: maxGeneration }, (_, i) => i + 1).map((g) => {

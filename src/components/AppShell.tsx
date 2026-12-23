@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
   GitFork,
@@ -12,7 +12,9 @@ import {
   HelpCircle,
   Share2,
   Mail,
+  LogOut,
 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 export function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -51,8 +53,38 @@ export function BrandMark() {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, familyTitle, t } = useApp();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const handleSignOut = async () => {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      localStorage.removeItem("lineage_add_member_draft_v1");
+      localStorage.removeItem("lineage_add_member_draft_v2");
+      localStorage.removeItem("lineage_offline_enabled");
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys.filter((k) => k.startsWith("lineage-offline")).map((k) => caches.delete(k))
+        );
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const r of regs) {
+          r.active?.postMessage({ type: "CLEAR_OFFLINE_CACHE" });
+          await r.unregister();
+        }
+      }
+    } catch {
+      // ignore cleanup failures
+    }
+    await authClient.signOut();
+    router.push("/sign-in");
+    router.refresh();
+  };
 
   const floatingWhatsApp = (
     <a
@@ -144,23 +176,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-canvas text-ink">
       {/* Top Header */}
       <header className="no-print sticky top-0 z-30 border-b border-white-chocolate-border bg-white-chocolate">
-        <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-14">
+        <div className="mx-auto flex h-[64px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:h-[68px] sm:gap-4 sm:px-8 lg:px-14">
           <Link
             href="/"
-            className="group inline-flex items-center gap-2.5 font-serif text-[19px] font-semibold leading-6 text-ink transition-colors duration-150 hover:text-forest whitespace-nowrap"
+            className="group inline-flex min-w-0 flex-1 items-center gap-2 font-serif text-[16px] font-semibold leading-6 text-ink transition-colors duration-150 hover:text-forest md:flex-none sm:text-[19px]"
           >
             <BrandMark />
-            <span>{familyTitle}</span>
+            <span className="truncate">{familyTitle}</span>
           </Link>
 
-          <nav aria-label="Main" className="hidden md:flex items-center gap-2 lg:gap-3">
+          <nav aria-label="Main" className="hidden md:flex shrink-0 items-center gap-0.5 lg:gap-2">
             {navItems.map((item) => {
               const active = item.match(pathname);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative rounded-[6px] px-3 py-2 text-[15px] leading-5 transition-all duration-150 whitespace-nowrap after:absolute after:bottom-0.5 after:left-3 after:right-3 after:h-[2px] after:bg-forest after:transition-transform after:duration-200 after:origin-left ${
+                  className={`relative rounded-[6px] px-2 py-2 text-[13.5px] leading-5 transition-all duration-150 whitespace-nowrap lg:px-2.5 lg:text-[15px] after:absolute after:bottom-0.5 after:left-2 after:right-2 after:h-[2px] after:bg-forest after:transition-transform after:duration-200 after:origin-left ${
                     active
                       ? "bg-canvas/70 font-semibold text-ink after:scale-x-100"
                       : "text-muted hover:bg-white-chocolate-hover/70 hover:text-ink after:scale-x-0 hover:after:scale-x-100"
@@ -175,17 +207,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setHelpOpen(true)}
               aria-label={t.common.help}
               title={t.common.help}
-              className="ml-1 flex h-10 w-10 items-center justify-center rounded-[6px] border border-transparent text-muted transition-all duration-150 hover:border-white-chocolate-border hover:bg-white-chocolate-hover hover:text-ink cursor-pointer"
+              className="ml-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-transparent text-muted transition-all duration-150 hover:border-white-chocolate-border hover:bg-white-chocolate-hover hover:text-ink cursor-pointer lg:h-10 lg:w-10"
             >
-              <HelpCircle className="h-[19px] w-[19px]" />
+              <HelpCircle className="h-[18px] w-[18px] lg:h-[19px] lg:w-[19px]" />
             </button>
+            {user && (
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={signingOut}
+                title={t.common.signOut}
+                className="ml-1 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[6px] border border-white-chocolate-border bg-canvas/80 px-2.5 py-1.5 text-[13px] font-semibold text-ink transition-all duration-150 hover:border-error/40 hover:bg-error-soft hover:text-error disabled:opacity-50 cursor-pointer whitespace-nowrap lg:h-[38px] lg:px-3 lg:text-[14px]"
+              >
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span className="hidden lg:inline">{signingOut ? "..." : t.common.signOut}</span>
+              </button>
+            )}
           </nav>
 
           {/* Compact phone top controls */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex shrink-0 items-center gap-1 md:hidden">
             <Link
               href="/account"
-              className={`inline-flex min-h-[40px] items-center rounded-[6px] px-2.5 text-[14px] font-semibold transition-colors duration-150 ${
+              className={`inline-flex h-9 items-center rounded-[6px] px-2 text-[13px] font-semibold transition-colors duration-150 whitespace-nowrap ${
                 pathname.startsWith("/account")
                   ? "bg-canvas text-forest"
                   : "text-muted hover:bg-white-chocolate-hover hover:text-ink"
@@ -197,10 +241,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => setHelpOpen(true)}
               aria-label={t.common.help}
-              className="flex h-10 w-10 items-center justify-center rounded-[6px] text-muted transition-colors duration-150 hover:bg-white-chocolate-hover hover:text-ink cursor-pointer"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-muted transition-colors duration-150 hover:bg-white-chocolate-hover hover:text-ink cursor-pointer"
             >
-              <HelpCircle className="h-5 w-5" />
+              <HelpCircle className="h-[18px] w-[18px]" />
             </button>
+            {user && (
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={signingOut}
+                aria-label={t.common.signOut}
+                title={t.common.signOut}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-white-chocolate-border bg-canvas/80 text-ink transition-colors duration-150 hover:bg-error-soft hover:text-error disabled:opacity-50 cursor-pointer"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -208,10 +264,37 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main
         key={pathname}
-        className="animate-page-enter mx-auto w-full max-w-[1200px] overflow-x-hidden px-5 pb-24 pt-8 sm:px-8 sm:pt-10 md:pb-16 lg:px-14"
+        className="animate-page-enter mx-auto w-full max-w-[1200px] overflow-x-hidden px-5 pb-12 pt-8 sm:px-8 sm:pt-10 lg:px-14"
       >
         {children}
       </main>
+
+      {/* Quiet Lineage Footer */}
+      <footer className="no-print mx-auto max-w-[1200px] border-t border-border-soft/70 px-5 pb-24 pt-6 text-[13px] text-muted sm:px-8 md:pb-10 lg:px-14">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-serif text-[14px] text-ink/80">
+            Roots · Trunk · Branches · Leaves
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/guide" className="hover:text-forest hover:underline">
+              Step-by-step guide
+            </Link>
+            <Link href="/related" className="hover:text-forest hover:underline">
+              {t.nav.related}
+            </Link>
+            <Link href="/account#privacy" className="hover:text-forest hover:underline">
+              Privacy & fam notice
+            </Link>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="hover:text-forest hover:underline cursor-pointer"
+            >
+              {t.common.help}
+            </button>
+          </div>
+        </div>
+      </footer>
 
       {floatingWhatsApp}
 
@@ -285,13 +368,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="flex flex-wrap justify-between gap-3 pt-2">
-            <Link
-              href="/account#privacy"
-              onClick={() => setHelpOpen(false)}
-              className="inline-flex min-h-[44px] items-center text-[15px] font-semibold text-forest hover:underline"
-            >
-              Privacy & fam notice
-            </Link>
+            <div className="flex flex-wrap gap-4">
+              <Link
+                href="/guide"
+                onClick={() => setHelpOpen(false)}
+                className="inline-flex min-h-[44px] items-center text-[15px] font-semibold text-forest hover:underline"
+              >
+                Full step-by-step guide
+              </Link>
+              <Link
+                href="/account#privacy"
+                onClick={() => setHelpOpen(false)}
+                className="inline-flex min-h-[44px] items-center text-[15px] font-semibold text-muted hover:text-ink hover:underline"
+              >
+                Privacy & fam notice
+              </Link>
+            </div>
             <Button variant="quiet" onClick={() => setHelpOpen(false)}>
               {t.common.close}
             </Button>

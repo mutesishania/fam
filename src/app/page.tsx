@@ -128,6 +128,15 @@ export default function HomePage() {
       {/* Hero section: introduction beside counts */}
       <section className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
         <div>
+          {user && (
+            <div className="mb-3 inline-flex items-center gap-2 rounded-[6px] border border-white-chocolate-border bg-white-chocolate px-3 py-1 text-[13px] font-semibold text-ink">
+              <span>Welcome, {user.name.split(" ")[0]}</span>
+              <span className="text-muted">·</span>
+              <span className="text-forest">
+                {user.role === "ADMIN" ? "Steward" : user.role === "EDITOR" ? "Editor" : "Fam"}
+              </span>
+            </div>
+          )}
           <h1 className="font-serif text-[32px] font-semibold leading-10 text-ink sm:text-[40px] sm:leading-[48px]">
             {t.home.heroTitle}
           </h1>
@@ -187,11 +196,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Simple 4-button family bar for relatives who prefer direct shortcuts */}
+      {/* Simple 4-button fam bar for relatives who prefer direct shortcuts */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Link
           href="/tree"
-          className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[6px] border border-transparent bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:border-border-soft hover:bg-linen-deep"
+          className="group flex min-h-[54px] items-center justify-between gap-3 rounded-[6px] border border-border-soft/70 bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-forest/40 hover:bg-linen-deep"
         >
           <span className="inline-flex items-center gap-2.5">
             <GitFork className="h-4 w-4 text-forest" />
@@ -201,7 +210,7 @@ export default function HomePage() {
         </Link>
         <Link
           href="/photos"
-          className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[6px] border border-transparent bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:border-border-soft hover:bg-linen-deep"
+          className="group flex min-h-[54px] items-center justify-between gap-3 rounded-[6px] border border-border-soft/70 bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-forest/40 hover:bg-linen-deep"
         >
           <span className="inline-flex items-center gap-2.5">
             <Images className="h-4 w-4 text-forest" />
@@ -212,7 +221,7 @@ export default function HomePage() {
         {canWrite ? (
           <Link
             href="/upload"
-            className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[6px] border border-transparent bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:border-border-soft hover:bg-linen-deep"
+            className="group flex min-h-[54px] items-center justify-between gap-3 rounded-[6px] border border-border-soft/70 bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-forest/40 hover:bg-linen-deep"
           >
             <span className="inline-flex items-center gap-2.5">
               <Upload className="h-4 w-4 text-forest" />
@@ -223,7 +232,7 @@ export default function HomePage() {
         ) : (
           <Link
             href="/branches"
-            className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[6px] border border-transparent bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:border-border-soft hover:bg-linen-deep"
+            className="group flex min-h-[54px] items-center justify-between gap-3 rounded-[6px] border border-border-soft/70 bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-forest/40 hover:bg-linen-deep"
           >
             <span className="inline-flex items-center gap-2.5">
               <GitFork className="h-4 w-4 text-forest" />
@@ -234,7 +243,7 @@ export default function HomePage() {
         )}
         <Link
           href="/members"
-          className="group flex min-h-[52px] items-center justify-between gap-3 rounded-[6px] border border-transparent bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:border-border-soft hover:bg-linen-deep"
+          className="group flex min-h-[54px] items-center justify-between gap-3 rounded-[6px] border border-border-soft/70 bg-linen px-4 py-3 text-[15px] font-semibold text-ink transition-all duration-150 hover:-translate-y-0.5 hover:border-forest/40 hover:bg-linen-deep"
         >
           <span className="inline-flex items-center gap-2.5">
             <Search className="h-4 w-4 text-forest" />
