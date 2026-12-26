@@ -265,37 +265,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main
         key={pathname}
-        className="animate-page-enter mx-auto w-full min-w-0 max-w-[1200px] flex-1 overflow-x-clip px-3.5 pb-12 pt-6 sm:px-8 sm:pt-10 lg:px-14"
+        className="animate-page-enter mx-auto w-full min-w-0 max-w-[1200px] flex-1 overflow-x-clip px-3.5 pb-24 pt-6 sm:px-8 sm:pt-10 md:pb-12 lg:px-14"
       >
         {children}
       </main>
-
-      {/* Quiet Lineage Footer — matches header */}
-      <footer className="no-print mt-auto w-full border-t border-white-chocolate-border bg-white-chocolate">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 pb-24 pt-5 text-[13px] text-muted sm:px-8 sm:text-[14px] md:min-h-[64px] md:py-4 lg:px-14">
-          <p className="font-serif text-[15px] font-semibold text-ink">
-            Roots · Trunk · Branches · Leaves
-          </p>
-          <div className="flex flex-wrap items-center gap-5">
-            <Link href="/guide" className="text-muted transition-colors hover:text-ink hover:underline">
-              Step-by-step guide
-            </Link>
-            <Link href="/related" className="text-muted transition-colors hover:text-ink hover:underline">
-              {t.nav.related}
-            </Link>
-            <Link href="/account#privacy" className="text-muted transition-colors hover:text-ink hover:underline">
-              Privacy & fam notice
-            </Link>
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              className="text-muted transition-colors hover:text-ink hover:underline cursor-pointer"
-            >
-              {t.common.help}
-            </button>
-          </div>
-        </div>
-      </footer>
 
       {floatingWhatsApp}
 

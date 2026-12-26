@@ -76,7 +76,6 @@ h1, h2, h3, .font-serif-heading {
 .surface-card {
   position: relative;
   min-width: 0;
-  max-width: 100%;
   background: linear-gradient(
     155deg,
     rgba(253, 250, 245, 0.92) 0%,

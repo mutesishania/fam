@@ -85,7 +85,9 @@ function AcceptInviteContent() {
           <div className="mb-3 flex justify-center">
             <BrandMark />
           </div>
-          <p className="font-serif text-[24px] font-semibold text-ink">{familyTitle}</p>
+          <p className="font-serif text-[32px] font-semibold leading-tight text-[#F5C542] drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)] sm:text-[36px]">
+            {familyTitle}
+          </p>
         </div>
 
         <div className="surface-card p-7 sm:p-8">

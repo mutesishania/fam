@@ -78,8 +78,10 @@ function SignInForm() {
           <div className="mb-3 flex justify-center">
             <BrandMark />
           </div>
-          <p className="font-serif text-[24px] font-semibold text-ink">{familyTitle}</p>
-          <p className="mt-2 text-[15px] text-muted">
+          <p className="font-serif text-[32px] font-semibold leading-tight text-[#F5C542] drop-shadow-[0_2px_4px_rgba(0,0,0,0.75)] sm:text-[36px]">
+            {familyTitle}
+          </p>
+          <p className="mt-2.5 text-[17px] font-medium text-[#FCE38A] drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] sm:text-[18px]">
             A private fam archive. Sign in with your invitation account.
           </p>
         </div>
@@ -182,8 +184,8 @@ function SignInForm() {
           )}
         </div>
 
-        <div className="mt-6 space-y-3 text-center text-[14px] text-muted">
-          <p>
+        <div className="mt-6 space-y-3 text-center text-[14px]">
+          <p className="font-medium text-[#FCE38A] drop-shadow-[0_1px_3px_rgba(0,0,0,0.75)]">
             No public sign-up. Ask a fam steward for an invitation link if you need access.
           </p>
           <div className="flex items-center justify-center gap-3 pt-1">
