@@ -104,7 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isAuthPage = pathname === "/sign-in" || pathname === "/accept-invite";
   if (isAuthPage) {
     return (
-      <main className="min-h-screen bg-canvas">
+      <main className="min-h-screen">
         {children}
         {floatingWhatsApp}
       </main>
@@ -175,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
+    <div className="flex min-h-screen flex-col text-ink">
       {/* Top Header */}
       <header className="no-print sticky top-0 z-30 border-b border-white-chocolate-border bg-white-chocolate">
         <div className="mx-auto flex h-[64px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:h-[68px] sm:gap-4 sm:px-8 lg:px-14">
@@ -265,31 +265,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main
         key={pathname}
-        className="animate-page-enter mx-auto w-full max-w-[1200px] overflow-x-hidden px-5 pb-12 pt-8 sm:px-8 sm:pt-10 lg:px-14"
+        className="animate-page-enter mx-auto w-full max-w-[1200px] flex-1 overflow-x-hidden px-5 pb-12 pt-8 sm:px-8 sm:pt-10 lg:px-14"
       >
         {children}
       </main>
 
-      {/* Quiet Lineage Footer */}
-      <footer className="no-print mx-auto max-w-[1200px] border-t border-border-soft/70 px-5 pb-24 pt-6 text-[13px] text-muted sm:px-8 md:pb-10 lg:px-14">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-serif text-[14px] text-ink/80">
+      {/* Quiet Lineage Footer — matches header */}
+      <footer className="no-print mt-auto w-full border-t border-white-chocolate-border bg-white-chocolate">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 pb-24 pt-5 text-[14px] text-muted sm:px-8 md:min-h-[64px] md:py-4 lg:px-14">
+          <p className="font-serif text-[15px] font-semibold text-ink">
             Roots · Trunk · Branches · Leaves
           </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href="/guide" className="hover:text-forest hover:underline">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link href="/guide" className="text-muted transition-colors hover:text-ink hover:underline">
               Step-by-step guide
             </Link>
-            <Link href="/related" className="hover:text-forest hover:underline">
+            <Link href="/related" className="text-muted transition-colors hover:text-ink hover:underline">
               {t.nav.related}
             </Link>
-            <Link href="/account#privacy" className="hover:text-forest hover:underline">
+            <Link href="/account#privacy" className="text-muted transition-colors hover:text-ink hover:underline">
               Privacy & fam notice
             </Link>
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
-              className="hover:text-forest hover:underline cursor-pointer"
+              className="text-muted transition-colors hover:text-ink hover:underline cursor-pointer"
             >
               {t.common.help}
             </button>

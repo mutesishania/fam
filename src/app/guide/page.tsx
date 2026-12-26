@@ -11,7 +11,7 @@ export default function GuidePage() {
   const canEdit = user?.role === "ADMIN" || user?.role === "EDITOR";
 
   return (
-    <div className="mx-auto max-w-[820px] space-y-10">
+    <div className="surface-card mx-auto max-w-[820px] space-y-8 p-5 sm:p-8">
       <div className="space-y-3">
         <h1 className="font-serif text-[32px] font-semibold leading-10 text-ink sm:text-[40px] sm:leading-[48px]">
           How to use Fam Lineage & Union

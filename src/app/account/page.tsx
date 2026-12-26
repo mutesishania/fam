@@ -157,8 +157,8 @@ export default function AccountPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[720px] space-y-10">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="mx-auto max-w-[720px] space-y-6">
+      <div className="surface-card flex flex-wrap items-center justify-between gap-4 p-6">
         <div>
           <h1 className="font-serif text-[30px] font-semibold leading-9 text-ink sm:text-[40px]">
             {t.nav.account}
@@ -310,7 +310,7 @@ export default function AccountPage() {
       </section>
 
       {/* Bilingual privacy notice */}
-      <section id="privacy" className="space-y-3 border-t border-border-soft pt-8">
+      <section id="privacy" className="surface-card space-y-3 p-6">
         <h2 className="font-serif text-[22px] font-semibold text-ink">Privacy notice · Amabwiriza y’ibanga</h2>
         <div className="max-w-[66ch] space-y-3 text-[15px] leading-relaxed text-muted">
           <p>

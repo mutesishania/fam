@@ -209,7 +209,7 @@ export default function EditMemberPage() {
   if (loading) return <div className="h-48 rounded-[6px] bg-linen" />;
 
   return (
-    <div className="mx-auto max-w-[760px] space-y-10">
+    <div className="surface-card mx-auto max-w-[760px] space-y-10 p-5 sm:p-8">
       <div>
         <Link href={`/members/${id}`} className="text-[14px] font-semibold text-forest hover:underline">
           Back to profile

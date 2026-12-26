@@ -84,7 +84,7 @@ function SignInForm() {
           </p>
         </div>
 
-        <div className="rounded-[6px] border border-border-soft/80 bg-linen p-7 sm:p-8">
+        <div className="surface-card p-7 sm:p-8">
           <h1 className="font-serif text-[26px] font-semibold leading-8 text-ink">
             {step === "2fa" ? "Two-step check" : "Sign in"}
           </h1>

@@ -11,7 +11,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (user?.role !== "ADMIN") {
     return (
-      <div className="mx-auto max-w-[520px] py-16 text-center">
+      <div className="surface-card mx-auto max-w-[520px] px-6 py-14 text-center">
         <h1 className="font-serif text-[28px] font-semibold text-ink">Stewards only</h1>
         <p className="mt-3 text-[16px] text-muted">
           Only fam stewards can open the review queue, invitations, audit log, and exports.
@@ -52,7 +52,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
       </aside>
-      <div className="min-w-0 w-full">{children}</div>
+      <div className="surface-card min-w-0 w-full p-5 sm:p-7">{children}</div>
     </div>
   );
 }

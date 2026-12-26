@@ -88,7 +88,7 @@ function AcceptInviteContent() {
           <p className="font-serif text-[24px] font-semibold text-ink">{familyTitle}</p>
         </div>
 
-        <div className="rounded-[6px] border border-border-soft/80 bg-linen p-7 sm:p-8">
+        <div className="surface-card p-7 sm:p-8">
           {checking ? (
             <p className="text-[15px] text-muted">Checking your invitation...</p>
           ) : !invite?.valid ? (

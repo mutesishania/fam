@@ -202,7 +202,7 @@ function PhotosContent() {
   const canUpload = user?.role === "ADMIN" || user?.role === "EDITOR";
 
   return (
-    <div className="space-y-6">
+    <div className="surface-card space-y-6 p-5 sm:p-7">
       {photoNotice && (
         <div role="status" className="rounded-[6px] bg-forest-soft px-4 py-3 text-[15px] text-forest">
           {photoNotice}
@@ -323,30 +323,32 @@ function PhotosContent() {
         ) : (
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {people.map((p) => (
-              <Link key={p.id} href={`/members/${p.id}`} className="group block space-y-2">
+              <Link key={p.id} href={`/members/${p.id}`} className="surface-tile group block overflow-hidden p-2">
                 {p.portraitId ? (
-                  <div className="aspect-square overflow-hidden rounded-[6px] bg-linen">
+                  <div className="aspect-square overflow-hidden rounded-[8px] bg-linen">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={`/api/media/${p.portraitId}?size=480`}
                       alt={p.fullName}
-                      className="h-full w-full object-cover transition-transform duration-150 group-hover:scale-[1.02]"
+                      className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                     />
                   </div>
                 ) : (
-                  <div className="flex aspect-square flex-col items-center justify-center rounded-[6px] bg-linen p-4 text-center">
+                  <div className="flex aspect-square flex-col items-center justify-center rounded-[8px] bg-linen p-4 text-center">
                     <Avatar name={p.fullName} size="lg" />
                     <span className="mt-3 text-[14px] font-semibold text-forest">
                       {t.photos.addPhotoPrompt}
                     </span>
                   </div>
                 )}
-                <p className="font-serif text-[17px] font-semibold text-ink truncate">
-                  {p.fullName}
-                </p>
-                <p className="text-[13px] text-muted tabular-nums truncate">
-                  {[p.birthYear, p.branchName].filter(Boolean).join(" · ")}
-                </p>
+                <div className="px-1 pb-1 pt-2.5">
+                  <p className="font-serif text-[17px] font-semibold text-ink truncate">
+                    {p.fullName}
+                  </p>
+                  <p className="text-[13px] text-muted tabular-nums truncate">
+                    {[p.birthYear, p.branchName].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
@@ -366,8 +368,8 @@ function PhotosContent() {
           {photos.map((photo) => {
             const isChecked = selectedIds.includes(photo.id);
             return (
-              <div key={photo.id} className="group space-y-2">
-                <div className="relative overflow-hidden rounded-[6px] border border-border-soft/70 bg-linen transition-colors duration-150 group-hover:border-forest/40">
+              <div key={photo.id} className="surface-tile group overflow-hidden p-2">
+                <div className="relative overflow-hidden rounded-[8px] border border-border-soft/70 bg-linen">
                   <button
                     type="button"
                     onClick={() => setActivePhoto(photo)}
@@ -395,7 +397,7 @@ function PhotosContent() {
                   </button>
                 </div>
 
-                <div>
+                <div className="px-1 pb-1 pt-2.5">
                   <p className="text-[14px] font-semibold text-ink truncate">
                     {photo.tags.length > 0
                       ? photo.tags.map((tag) => tag.fullName).join(", ")

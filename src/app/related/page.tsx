@@ -65,7 +65,7 @@ function RelatedContent() {
   }
 
   return (
-    <div className="mx-auto max-w-[780px] space-y-8">
+    <div className="surface-card mx-auto max-w-[780px] space-y-8 p-5 sm:p-8">
       <div>
         <h1 className="font-serif text-[30px] font-semibold leading-9 text-ink sm:text-[40px] sm:leading-[48px]">
           {t.related.title}

@@ -244,7 +244,7 @@ export default function AddMemberPage() {
   const partnerName = people.find((p) => p.id === partnerId)?.fullName || "";
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-start">
+    <div className="surface-card grid gap-10 p-5 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
       <form onSubmit={handleSave} className="space-y-8">
         <div>
           <h1 className="font-serif text-[30px] font-semibold leading-9 text-ink sm:text-[38px]">

@@ -357,7 +357,7 @@ function TreePageContent() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="surface-card space-y-6 p-5 sm:p-7">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-serif text-[30px] font-semibold leading-9 text-ink sm:text-[40px] sm:leading-[48px]">
           {t.tree.title}

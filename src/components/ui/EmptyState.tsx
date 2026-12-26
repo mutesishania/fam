@@ -12,7 +12,8 @@ export function EmptyState({
   secondaryAction?: React.ReactNode;
 }) {
   return (
-    <div className="mx-auto flex max-w-[560px] flex-col items-center py-16 text-center">
+    <div className="surface-card mx-auto my-6 flex max-w-[580px] flex-col items-center px-6 py-11 text-center sm:px-10 sm:py-13">
+      <div className="mb-4 h-1 w-12 rounded-full bg-forest/70" />
       <h2 className="font-serif text-[26px] font-semibold leading-8 text-ink sm:text-[32px] sm:leading-10">
         {title}
       </h2>

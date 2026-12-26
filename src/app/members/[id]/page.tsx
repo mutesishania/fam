@@ -280,7 +280,7 @@ export default function MemberProfilePage() {
   };
 
   return (
-    <div className="space-y-10">
+    <div className="surface-card space-y-10 p-5 sm:p-8">
       {notice && (
         <div role="status" className="rounded-[6px] bg-forest-soft px-4 py-3 text-[15px] text-forest">
           {notice}
