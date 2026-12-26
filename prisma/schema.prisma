@@ -357,6 +357,8 @@ model Media {
   approved     Boolean       @default(true)
   consentNote  String?
   visibility   Visibility    @default(FAMILY)
+  data         Bytes?
+  thumbData    Bytes?
   uploadedById String
   createdAt    DateTime      @default(now())
   deletedAt    DateTime?

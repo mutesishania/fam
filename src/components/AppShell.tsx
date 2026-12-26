@@ -13,6 +13,7 @@ import {
   Share2,
   Mail,
   LogOut,
+  Menu,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
@@ -56,6 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, familyTitle, t } = useApp();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
   const handleSignOut = async () => {
@@ -227,16 +229,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Compact phone top controls */}
           <div className="flex shrink-0 items-center gap-1 md:hidden">
-            <Link
-              href="/account"
-              className={`inline-flex h-9 items-center rounded-[6px] px-2 text-[13px] font-semibold transition-colors duration-150 whitespace-nowrap ${
-                pathname.startsWith("/account")
-                  ? "bg-canvas text-forest"
-                  : "text-muted hover:bg-white-chocolate-hover hover:text-ink"
-              }`}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-white-chocolate-border bg-canvas/85 px-2.5 text-[13px] font-semibold text-ink transition-colors duration-150 hover:bg-white-chocolate-hover cursor-pointer"
             >
-              {t.nav.account}
-            </Link>
+              <Menu className="h-4 w-4" />
+              <span>Menu</span>
+            </button>
             <button
               type="button"
               onClick={() => setHelpOpen(true)}
@@ -328,6 +329,84 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </div>
       </nav>
+
+      {/* Mobile Full Navigation Menu Drawer */}
+      <Dialog
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title={familyTitle}
+      >
+        <nav aria-label="Full mobile menu" className="space-y-1.5">
+          {[
+            ...navItems,
+            ...(user?.role === "ADMIN" || user?.role === "EDITOR"
+              ? [
+                  { href: "/add-member", label: "Add a person", match: (p: string) => p.startsWith("/add-member") },
+                  { href: "/upload", label: t.nav.addPhotos, match: (p: string) => p.startsWith("/upload") },
+                ]
+              : []),
+            { href: "/guide", label: "Step-by-step guide", match: (p: string) => p.startsWith("/guide") },
+          ].map((item) => {
+            const active = item.match(pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block rounded-[6px] px-4 py-3 text-[16px] transition-colors ${
+                  active
+                    ? "bg-forest font-semibold text-[#FAF8F5]"
+                    : "bg-linen text-ink hover:bg-linen-deep"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+
+          {user?.role === "ADMIN" && (
+            <div className="mt-3 space-y-1.5 border-t border-border-soft pt-3">
+              <p className="px-2 text-[13px] font-semibold text-muted">Admin Stewardship</p>
+              {[
+                { href: "/admin/review", label: "Waiting for review" },
+                { href: "/admin/invites", label: "Invites & Admin delegation" },
+                { href: "/admin/audit-log", label: "Audit log" },
+                { href: "/admin/export", label: "Export, Backup & GEDCOM" },
+              ].map((adm) => (
+                <Link
+                  key={adm.href}
+                  href={adm.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`block rounded-[6px] px-4 py-2.5 text-[15px] ${
+                    pathname === adm.href
+                      ? "bg-forest font-semibold text-[#FAF8F5]"
+                      : "bg-white-chocolate text-ink hover:bg-white-chocolate-hover"
+                  }`}
+                >
+                  {adm.label}
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {user && (
+            <div className="pt-3 border-t border-border-soft">
+              <Button
+                variant="destructive"
+                className="w-full"
+                disabled={signingOut}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void handleSignOut();
+                }}
+              >
+                <LogOut className="h-4 w-4" />
+                <span>{signingOut ? "..." : t.common.signOut}</span>
+              </Button>
+            </div>
+          )}
+        </nav>
+      </Dialog>
 
       {/* Quiet Help Drawer / Dialog */}
       <Dialog open={helpOpen} onClose={() => setHelpOpen(false)} title={t.quickGuide.title}>

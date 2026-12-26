@@ -41,6 +41,13 @@ html.bigger-text {
 
 body {
   background-color: var(--color-canvas);
+  background-image:
+    linear-gradient(rgba(250, 248, 245, 0.84), rgba(250, 248, 245, 0.90)),
+    url('/images/family-tree-bg.jpg');
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--color-ink);
   font-family: var(--font-sans);
   line-height: 1.625;

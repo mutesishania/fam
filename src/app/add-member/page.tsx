@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass, selectClass, textareaClass } from "@/components/ui/Field";
 import { PersonSearch, type PersonOption } from "@/components/ui/PersonSearch";
+import { preparePhotoForUpload } from "@/lib/client-image";
 
 interface BranchOpt {
   id: string;
@@ -197,8 +198,9 @@ export default function AddMemberPage() {
       }
 
       if (portraitFile && data.member?.id) {
+        const prepared = await preparePhotoForUpload(portraitFile);
         const fd = new FormData();
-        fd.append("file", portraitFile);
+        fd.append("file", prepared);
         fd.append("kind", "PHOTO");
         fd.append("memberId", data.member.id);
         fd.append("isPortrait", "true");

@@ -7,6 +7,7 @@ import { Camera, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Field, inputClass, selectClass, textareaClass } from "@/components/ui/Field";
 import { PersonSearch, type PersonOption } from "@/components/ui/PersonSearch";
+import { preparePhotoForUpload } from "@/lib/client-image";
 
 interface BranchOpt {
   id: string;
@@ -170,8 +171,9 @@ export default function EditMemberPage() {
   const handlePortraitUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    const prepared = await preparePhotoForUpload(file);
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append("file", prepared);
     fd.append("kind", "PHOTO");
     fd.append("memberId", id);
     fd.append("isPortrait", "true");

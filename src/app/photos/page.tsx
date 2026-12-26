@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Check, Download } from "lucide-react";
+import { Check, Download, Trash2 } from "lucide-react";
 import { useApp } from "@/components/AppProvider";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button, LinkButton } from "@/components/ui/Button";
@@ -55,6 +55,9 @@ function PhotosContent() {
   const [openedInitial, setOpenedInitial] = useState(false);
   const [tagTarget, setTagTarget] = useState("");
   const [downloading, setDownloading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
+  const [photoNotice, setPhotoNotice] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -154,10 +157,57 @@ function PhotosContent() {
     if (res.ok) load();
   };
 
+  const handleDeleteSelected = async () => {
+    if (selectedIds.length === 0) return;
+    setDeleting(true);
+    setPhotoNotice("");
+    try {
+      const res = await fetch("/api/media/delete-batch", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mediaIds: selectedIds }),
+      });
+      const data = await res.json();
+      setConfirmDeleteOpen(false);
+      if (res.ok) {
+        setSelectedIds([]);
+        setPhotoNotice(`Deleted ${data.deletedCount} selected photo(s).`);
+        await load();
+      } else {
+        setPhotoNotice(data.error || "Could not delete selected photos.");
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleDeleteSingle = async (photoId: string) => {
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/media/${photoId}`, { method: "DELETE" });
+      if (res.ok) {
+        setActivePhoto(null);
+        setSelectedIds((prev) => prev.filter((x) => x !== photoId));
+        setPhotoNotice("Photo removed.");
+        await load();
+      } else {
+        const d = await res.json();
+        setPhotoNotice(d.error || "Could not remove photo.");
+      }
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   const canUpload = user?.role === "ADMIN" || user?.role === "EDITOR";
 
   return (
     <div className="space-y-6">
+      {photoNotice && (
+        <div role="status" className="rounded-[6px] bg-forest-soft px-4 py-3 text-[15px] text-forest">
+          {photoNotice}
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-serif text-[30px] font-semibold leading-9 text-ink sm:text-[40px] sm:leading-[48px]">
           {t.photos.title}
@@ -174,14 +224,26 @@ function PhotosContent() {
             </Button>
           )}
           {selectedIds.length > 0 && (
-            <Button
-              variant="quiet"
-              disabled={downloading}
-              onClick={() => handleDownloadSelected(selectedIds)}
-            >
-              <Download className="h-4 w-4" />
-              {downloading ? "Preparing..." : `${t.photos.downloadSelected} (${selectedIds.length})`}
-            </Button>
+            <>
+              <Button
+                variant="quiet"
+                disabled={downloading}
+                onClick={() => handleDownloadSelected(selectedIds)}
+              >
+                <Download className="h-4 w-4" />
+                {downloading ? "Preparing..." : `${t.photos.downloadSelected} (${selectedIds.length})`}
+              </Button>
+              {canUpload && (
+                <Button
+                  variant="destructive"
+                  disabled={deleting}
+                  onClick={() => setConfirmDeleteOpen(true)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  Delete selected ({selectedIds.length})
+                </Button>
+              )}
+            </>
           )}
           {canUpload && (
             <LinkButton href="/upload" variant="primary">
@@ -423,17 +485,50 @@ function PhotosContent() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-3 pt-2">
-              <Button
-                variant="quiet"
-                onClick={() => handleDownloadSelected([activePhoto.id])}
-              >
-                <Download className="h-4 w-4" /> {t.common.download}
-              </Button>
-              <Button onClick={() => setActivePhoto(null)}>{t.common.close}</Button>
+            <div className="flex flex-wrap justify-between gap-3 pt-2">
+              {canUpload ? (
+                <Button
+                  variant="destructive"
+                  disabled={deleting}
+                  onClick={() => void handleDeleteSingle(activePhoto.id)}
+                >
+                  <Trash2 className="h-4 w-4" /> {deleting ? "Removing..." : "Delete photo"}
+                </Button>
+              ) : (
+                <span />
+              )}
+              <div className="flex gap-3">
+                <Button
+                  variant="quiet"
+                  onClick={() => handleDownloadSelected([activePhoto.id])}
+                >
+                  <Download className="h-4 w-4" /> {t.common.download}
+                </Button>
+                <Button onClick={() => setActivePhoto(null)}>{t.common.close}</Button>
+              </div>
             </div>
           </div>
         )}
+      </Dialog>
+
+      <Dialog
+        open={confirmDeleteOpen}
+        onClose={() => setConfirmDeleteOpen(false)}
+        title={`Delete ${selectedIds.length} selected photo(s)?`}
+      >
+        <div className="space-y-5">
+          <p className="text-[16px] leading-relaxed text-muted">
+            These selected photos will be removed from the fam gallery.
+          </p>
+          <div className="flex justify-end gap-3">
+            <Button variant="quiet" onClick={() => setConfirmDeleteOpen(false)}>
+              {t.common.cancel}
+            </Button>
+            <Button variant="destructive" disabled={deleting} onClick={() => void handleDeleteSelected()}>
+              {deleting ? "Deleting..." : "Delete selected"}
+            </Button>
+          </div>
+        </div>
       </Dialog>
     </div>
   );

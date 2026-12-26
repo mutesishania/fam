@@ -9,6 +9,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { formatPartialDate } from "@/lib/dates";
+import { preparePhotoForUpload } from "@/lib/client-image";
 
 interface BriefPerson {
   id: string;
@@ -96,8 +97,9 @@ export default function MemberProfilePage() {
     if (!file) return;
     setUploadingPortrait(true);
     try {
+      const prepared = await preparePhotoForUpload(file);
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", prepared);
       fd.append("kind", "PHOTO");
       fd.append("memberId", id);
       fd.append("isPortrait", "true");

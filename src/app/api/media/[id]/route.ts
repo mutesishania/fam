@@ -59,7 +59,14 @@ export async function GET(
       }
     }
 
-    const bytes = await readMediaFile(media.storageKey, media.kind, size);
+    let bytes = await readMediaFile(media.storageKey, media.kind, size);
+    if (!bytes) {
+      const dbBytes =
+        size === "1200" || media.kind !== "PHOTO"
+          ? media.data ?? media.thumbData
+          : media.thumbData ?? media.data;
+      if (dbBytes) bytes = Buffer.from(dbBytes);
+    }
     if (!bytes) return NextResponse.json({ error: "Stored file missing." }, { status: 404 });
 
     return new NextResponse(new Uint8Array(bytes), {
@@ -168,16 +175,19 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const user = await requireApiRole(["ADMIN"]);
+    const user = await requireApiRole(["ADMIN", "EDITOR"]);
     const { id } = await context.params;
     await db.$transaction(async (tx) => {
       const before = await tx.media.findFirst({ where: { id, deletedAt: null } });
       if (!before) return;
+      if (user.role !== "ADMIN" && before.uploadedById !== user.id) {
+        throw new AuthError("Only stewards or the person who uploaded this photo can remove it.", 403);
+      }
       const after = await tx.media.update({
         where: { id },
-        data: { deletedAt: new Date(), isPortrait: false },
+        data: { deletedAt: new Date(), isPortrait: false, data: null, thumbData: null },
       });
-      await writeAudit(tx, user.id, "ARCHIVE_MEDIA", "Media", id, before, after);
+      await writeAudit(tx, user.id, "ARCHIVE_MEDIA", "Media", id, { id: before.id, caption: before.caption }, { id: after.id, deletedAt: after.deletedAt });
     });
     return NextResponse.json({ ok: true });
   } catch (err) {

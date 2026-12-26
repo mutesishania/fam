@@ -101,7 +101,8 @@ export async function POST(req: NextRequest) {
     const manifestLines = ["Filename,Names,Album,Year,Caption"];
     for (let i = 0; i < permitted.length; i++) {
       const med = permitted[i];
-      const buf = await readMediaFile(med.storageKey, med.kind, "1200");
+      let buf = await readMediaFile(med.storageKey, med.kind, "1200");
+      if (!buf && med.data) buf = Buffer.from(med.data);
       if (!buf) continue;
       const names = med.people.map((p) => p.member.fullName).join(" ");
       const albumPart = med.album?.title ? `${slugify(med.album.title)}-` : "";

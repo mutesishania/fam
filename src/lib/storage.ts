@@ -76,7 +76,6 @@ export function detectAudioMime(buffer: Buffer, fileName: string): string | null
 }
 
 export async function saveProcessedPhoto(buffer: Buffer) {
-  await ensureStorageDirs();
   const detected = detectImageMime(buffer);
   if (!detected) {
     throw new Error("Unsupported image format. Please upload JPEG, PNG, WebP, or HEIC photos.");
@@ -85,43 +84,53 @@ export async function saveProcessedPhoto(buffer: Buffer) {
   const key = `${crypto.randomUUID()}.webp`;
   const origKey = `${crypto.randomUUID()}.orig`;
 
-  // Save private original
-  await fs.writeFile(path.join(STORAGE_ROOT, "originals", origKey), buffer);
-
-  // Use sharp to rotate properly, strip ALL EXIF/GPS metadata (default behavior in sharp when withMetadata is omitted), and create 3 sizes
   const base = sharp(buffer).rotate();
   const meta = await base.metadata();
 
-  await Promise.all([
+  const [buf160, buf480, buf1200] = await Promise.all([
     sharp(buffer)
       .rotate()
       .resize(160, 160, { fit: "cover", position: "attention" })
       .webp({ quality: 80 })
-      .toFile(path.join(STORAGE_ROOT, "160", key)),
+      .toBuffer(),
     sharp(buffer)
       .rotate()
       .resize(480, 480, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: 82 })
-      .toFile(path.join(STORAGE_ROOT, "480", key)),
+      .toBuffer(),
     sharp(buffer)
       .rotate()
       .resize(1200, 1200, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: 85 })
-      .toFile(path.join(STORAGE_ROOT, "1200", key)),
+      .toBuffer(),
   ]);
+
+  // Best-effort local disk cache (DB bytea ensures persistence across serverless invocations)
+  try {
+    await ensureStorageDirs();
+    await Promise.all([
+      fs.writeFile(path.join(/*turbopackIgnore: true*/ STORAGE_ROOT, "originals", origKey), buffer),
+      fs.writeFile(path.join(/*turbopackIgnore: true*/ STORAGE_ROOT, "160", key), buf160),
+      fs.writeFile(path.join(/*turbopackIgnore: true*/ STORAGE_ROOT, "480", key), buf480),
+      fs.writeFile(path.join(/*turbopackIgnore: true*/ STORAGE_ROOT, "1200", key), buf1200),
+    ]);
+  } catch {
+    // Ignore disk write failure on read-only/ephemeral hosts
+  }
 
   return {
     storageKey: key,
     mimeType: "image/webp",
-    sizeBytes: buffer.length,
+    sizeBytes: buf1200.length,
     width: meta.width ?? null,
     height: meta.height ?? null,
     checksum: sha256Hex(buffer),
+    data: buf1200,
+    thumbData: buf480,
   };
 }
 
 export async function saveAudioFile(buffer: Buffer, fileName: string) {
-  await ensureStorageDirs();
   const mimeType = detectAudioMime(buffer, fileName);
   if (!mimeType) {
     throw new Error("Unsupported audio format. Please upload MP3, M4A, WAV, OGG, or WebM audio.");
@@ -134,12 +143,18 @@ export async function saveAudioFile(buffer: Buffer, fileName: string) {
     "audio/webm": ".webm",
   };
   const key = `${crypto.randomUUID()}${extMap[mimeType] || ".bin"}`;
-  await fs.writeFile(path.join(STORAGE_ROOT, "audio", key), buffer);
+  try {
+    await ensureStorageDirs();
+    await fs.writeFile(path.join(/*turbopackIgnore: true*/ STORAGE_ROOT, "audio", key), buffer);
+  } catch {
+    // Ignore disk write failure on ephemeral hosts
+  }
   return {
     storageKey: key,
     mimeType,
     sizeBytes: buffer.length,
     checksum: sha256Hex(buffer),
+    data: buffer,
   };
 }
 

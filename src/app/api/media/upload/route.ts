@@ -102,6 +102,11 @@ export async function POST(req: NextRequest) {
           approved,
           consentNote,
           visibility,
+          data: new Uint8Array(saved.data),
+          thumbData:
+            "thumbData" in saved && saved.thumbData instanceof Buffer
+              ? new Uint8Array(saved.thumbData)
+              : null,
           uploadedById: user.id,
         },
       });
