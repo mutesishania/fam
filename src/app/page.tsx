@@ -56,7 +56,7 @@ export default function HomePage() {
   if (loading) {
     return (
       <div className="space-y-8 py-6">
-        <div className="h-12 w-72 rounded-[6px] bg-linen" />
+        <div className="h-12 w-72 max-w-full rounded-[6px] bg-linen" />
         <div className="h-28 w-full rounded-[6px] bg-linen" />
       </div>
     );

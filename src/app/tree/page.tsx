@@ -363,17 +363,17 @@ function TreePageContent() {
           {t.tree.title}
         </h1>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative">
+        <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+          <div className="relative w-full sm:w-auto">
             <input
               type="search"
               placeholder={t.tree.findPerson}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className={`${inputClass} w-52`}
+              className={`${inputClass} w-full sm:w-52`}
             />
             {searchMatches.length > 0 && (
-              <ul className="absolute right-0 z-20 mt-1 w-64 rounded-[6px] border border-outline bg-canvas">
+              <ul className="absolute left-0 right-0 z-20 mt-1 w-full rounded-[6px] border border-outline bg-canvas sm:left-auto sm:w-64">
                 {searchMatches.map((m) => (
                   <li key={m.id}>
                     <button

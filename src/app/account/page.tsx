@@ -189,7 +189,7 @@ export default function AccountPage() {
       )}
 
       {user?.linkedMemberId && (
-        <div className="rounded-[6px] bg-linen p-5 flex items-center justify-between gap-4">
+        <div className="rounded-[6px] bg-linen p-5 flex flex-wrap items-center justify-between gap-4">
           <p className="text-[15px] text-ink">Your account is linked to your profile in the fam tree.</p>
           <Link href={`/members/${user.linkedMemberId}`} className="font-semibold text-forest hover:underline whitespace-nowrap">
             Open my profile

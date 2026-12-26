@@ -15,7 +15,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const baseControlClasses =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[6px] px-5 py-2.5 text-[15px] font-semibold leading-5 transition-all duration-150 ease-out active:translate-y-[0.5px] active:scale-[0.99] whitespace-nowrap";
+  "inline-flex min-h-[44px] max-w-full items-center justify-center gap-2 rounded-[6px] px-4 py-2.5 text-center text-[15px] font-semibold leading-5 transition-all duration-150 ease-out active:translate-y-[0.5px] active:scale-[0.99] sm:px-5 sm:whitespace-nowrap";
 
 export function Button({
   variant = "primary",

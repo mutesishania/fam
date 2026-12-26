@@ -87,7 +87,7 @@ export default function AdminAuditLogPage() {
                   </span>
                 </button>
                 {expanded === entry.id && (
-                  <pre className="mt-3 overflow-x-auto rounded-[6px] bg-canvas p-3 text-[12px] text-ink">
+                  <pre className="mt-3 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-[6px] bg-canvas p-3 text-[12px] text-ink">
                     {JSON.stringify(entry.changes, null, 2)}
                   </pre>
                 )}

@@ -159,7 +159,7 @@ export default function AdminReviewPage() {
                         placeholder="Optional note when returning"
                         value={noteById[req.id] || ""}
                         onChange={(e) => setNoteById((p) => ({ ...p, [req.id]: e.target.value }))}
-                        className={`${inputClass} w-64`}
+                        className={`${inputClass} w-full sm:w-64`}
                       />
                       <Button
                         variant="quiet"

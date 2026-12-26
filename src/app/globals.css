@@ -31,7 +31,7 @@ html {
   color: var(--color-ink);
   font-size: 16px;
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
 }
 
@@ -52,7 +52,8 @@ body {
   font-family: var(--font-sans);
   line-height: 1.625;
   margin: 0;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -74,6 +75,8 @@ h1, h2, h3, .font-serif-heading {
 /* Luminous frosted white-chocolate glass card with subtle mirror highlight */
 .surface-card {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   background: linear-gradient(
     155deg,
     rgba(253, 250, 245, 0.92) 0%,

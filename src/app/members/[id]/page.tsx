@@ -183,8 +183,8 @@ export default function MemberProfilePage() {
       <div className="grid gap-10 md:grid-cols-[280px_1fr]">
         <div className="aspect-[4/5] rounded-[6px] bg-linen" />
         <div className="space-y-4">
-          <div className="h-10 w-64 rounded-[6px] bg-linen" />
-          <div className="h-5 w-80 rounded-[6px] bg-linen" />
+          <div className="h-10 w-64 max-w-full rounded-[6px] bg-linen" />
+          <div className="h-5 w-80 max-w-full rounded-[6px] bg-linen" />
           <div className="h-32 w-full rounded-[6px] bg-linen" />
         </div>
       </div>

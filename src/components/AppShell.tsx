@@ -95,7 +95,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
       title="WhatsApp"
-      className="no-print fixed bottom-20 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
+      className="no-print fixed bottom-20 right-3 z-40 flex h-13 w-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-md transition-transform duration-150 hover:scale-105 active:scale-95 sm:right-4 sm:h-14 sm:w-14 md:bottom-6 md:right-6"
     >
       <WhatsAppIcon className="h-7 w-7" />
     </a>
@@ -175,10 +175,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col text-ink">
+    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip text-ink">
       {/* Top Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-white-chocolate-border bg-white-chocolate">
-        <div className="mx-auto flex h-[64px] max-w-[1200px] items-center justify-between gap-2 px-4 sm:h-[68px] sm:gap-4 sm:px-8 lg:px-14">
+      <header className="no-print sticky top-0 z-30 w-full border-b border-white-chocolate-border bg-white-chocolate">
+        <div className="mx-auto flex h-[60px] max-w-[1200px] items-center justify-between gap-2 px-3 sm:h-[68px] sm:gap-4 sm:px-8 lg:px-14">
           <Link
             href="/"
             className="group inline-flex min-w-0 flex-1 items-center gap-2 font-serif text-[16px] font-semibold leading-6 text-ink transition-colors duration-150 hover:text-forest md:flex-none sm:text-[19px]"
@@ -265,14 +265,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content */}
       <main
         key={pathname}
-        className="animate-page-enter mx-auto w-full max-w-[1200px] flex-1 overflow-x-hidden px-5 pb-12 pt-8 sm:px-8 sm:pt-10 lg:px-14"
+        className="animate-page-enter mx-auto w-full min-w-0 max-w-[1200px] flex-1 overflow-x-clip px-3.5 pb-12 pt-6 sm:px-8 sm:pt-10 lg:px-14"
       >
         {children}
       </main>
 
       {/* Quiet Lineage Footer — matches header */}
       <footer className="no-print mt-auto w-full border-t border-white-chocolate-border bg-white-chocolate">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-5 pb-24 pt-5 text-[14px] text-muted sm:px-8 md:min-h-[64px] md:py-4 lg:px-14">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 pb-24 pt-5 text-[13px] text-muted sm:px-8 sm:text-[14px] md:min-h-[64px] md:py-4 lg:px-14">
           <p className="font-serif text-[15px] font-semibold text-ink">
             Roots · Trunk · Branches · Leaves
           </p>
@@ -302,9 +302,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile"
-        className="no-print fixed bottom-0 left-0 right-0 z-40 border-t border-white-chocolate-border bg-white-chocolate md:hidden"
+        className="no-print fixed bottom-0 left-0 right-0 z-40 w-full overflow-hidden border-t border-white-chocolate-border bg-white-chocolate md:hidden"
       >
-        <div className="mx-auto flex h-[64px] max-w-[640px] items-center justify-around px-2">
+        <div className="mx-auto flex h-[64px] max-w-[640px] items-center justify-between px-1 sm:px-2">
           {mobileNav.map((item) => {
             const Icon = item.icon;
             const active = item.match(pathname);
@@ -312,7 +312,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-1 rounded-[6px] px-2 text-[12px] transition-colors duration-150 ${
+                className={`relative flex min-h-[48px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[6px] px-1 text-[11px] transition-colors duration-150 sm:text-[12px] ${
                   active ? "font-semibold text-forest" : "text-muted hover:text-ink"
                 }`}
               >

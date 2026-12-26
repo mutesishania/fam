@@ -260,7 +260,7 @@ function PhotosContent() {
 
       {/* Tabs + Search */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-soft pb-3">
-        <div className="flex gap-5">
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           {(["photos", "people", "untagged"] as const).map((key) => {
             const label =
               key === "photos"
