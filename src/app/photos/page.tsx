@@ -167,7 +167,7 @@ function PhotosContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ mediaIds: selectedIds }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       setConfirmDeleteOpen(false);
       if (res.ok) {
         setSelectedIds([]);
@@ -176,6 +176,9 @@ function PhotosContent() {
       } else {
         setPhotoNotice(data.error || "Could not delete selected photos.");
       }
+    } catch {
+      setConfirmDeleteOpen(false);
+      setPhotoNotice("Network error while deleting selected photos.");
     } finally {
       setDeleting(false);
     }
@@ -191,9 +194,11 @@ function PhotosContent() {
         setPhotoNotice("Photo removed.");
         await load();
       } else {
-        const d = await res.json();
+        const d = await res.json().catch(() => ({}));
         setPhotoNotice(d.error || "Could not remove photo.");
       }
+    } catch {
+      setPhotoNotice("Network error while removing photo.");
     } finally {
       setDeleting(false);
     }

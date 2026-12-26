@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export function Dialog({
@@ -16,20 +17,31 @@ export function Dialog({
   children: React.ReactNode;
   maxWidth?: string;
 }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
-      className="animate-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      className="animate-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -38,7 +50,7 @@ export function Dialog({
       }}
     >
       <div
-        className={`animate-dialog-enter max-h-[90vh] w-full ${maxWidth} overflow-y-auto rounded-[6px] border border-border-soft bg-canvas p-6 sm:p-7`}
+        className={`animate-dialog-enter max-h-[90vh] w-full ${maxWidth} overflow-y-auto rounded-[12px] border border-[#DDD2C1] bg-canvas p-6 shadow-xl sm:p-7`}
       >
         <div className="mb-5 flex items-center justify-between gap-4 border-b border-border-soft/70 pb-3.5">
           <h2 className="font-serif text-[22px] font-semibold leading-7 text-ink">
@@ -55,6 +67,7 @@ export function Dialog({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
